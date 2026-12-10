@@ -1,5 +1,7 @@
 # Marvelysa
 
+[![Windows project checks](https://github.com/CptZee/Movie-Player/actions/workflows/portfolio-quality.yml/badge.svg?branch=master)](https://github.com/CptZee/Movie-Player/actions/workflows/portfolio-quality.yml)
+
 A personal project as a gift to my girlfriend. This is a simple marvel movie player.
 
 ## Prerequisite
