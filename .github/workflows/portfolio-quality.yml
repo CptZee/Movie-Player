@@ -1,0 +1,40 @@
+name: Windows project checks
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the WinForms project and NuGet manifest
+        shell: pwsh
+        run: |
+          $projectPath = 'Movie Player/Movie Player.csproj'
+          $project = [xml](Get-Content -LiteralPath $projectPath -Raw)
+          $packages = [xml](Get-Content -LiteralPath 'Movie Player/packages.config' -Raw)
+          if ($project.DocumentElement.LocalName -ne 'Project' -or
+              $packages.DocumentElement.LocalName -ne 'packages' -or
+              -not $packages.SelectSingleNode('/packages/package')) {
+            throw 'Missing or invalid project or NuGet package configuration.'
+          }
+
+          $sources = $project.SelectNodes("//*[local-name()='Compile'][@Include]")
+          if ($sources.Count -eq 0) { throw 'No C# source files are listed in the project.' }
+          foreach ($source in $sources) {
+            $path = Join-Path (Split-Path $projectPath) $source.Include
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Missing C# source file: $path"
+            }
+          }
